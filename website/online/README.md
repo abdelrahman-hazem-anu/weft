@@ -18,7 +18,7 @@ The pages are the same as those of the real shop. Only the place where they send
 
 ## What is different for visitors
 
-- **Everyone has a shop of their own.** An order made on one phone is not in the dashboard of another. The real shop, with `npm run setup`, has one database for everybody.
+- **Everyone has a shop of their own.** An order made on one phone is not in the dashboard of another. The real shop, with `npm start`, has one database for everybody.
 - **The dashboard has no password.** The sign-in page has three buttons: owner, manager and staff. There is nothing to protect, because each visitor only changes their own copy. No password is stored in the files, and the addresses of the made-up customers end in example.com.
 - **The sample sales move with the calendar**, so the dashboard always shows the last days.
 - "Start again" in the settings of the dashboard brings the first copy back.
