@@ -1,0 +1,30 @@
+/* The bar is a clothes rail. Every link hangs from it as a woven label, and the red cloth on the front page is clipped to the same rail. */
+.bar { position: fixed; inset: 0 0 auto; z-index: 40; pointer-events: none; transition: transform .5s var(--fall); view-transition-name: bar; }
+.bar[data-away] { transform: translateY(-110%); } .bar:focus-within { transform: none; }
+.notice { height: 32px; padding: 0 var(--side); font: 600 1rem/31px var(--label); letter-spacing: .01em; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f4f5f4; background: var(--deep); pointer-events: auto; }
+.rail { position: relative; display: flex; align-items: flex-start; gap: 10px; padding: 0 var(--side); }
+.rail::before { content: ''; position: absolute; left: 0; right: 0; top: 10px; height: 5px; background: linear-gradient(#5b5859, #2a2829 45%, #161415); box-shadow: 0 3px 6px rgb(22 20 21 / .2); }
+.tag { position: relative; pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; margin-top: 25px; padding: 1px 14px 0; font: 650 1.12rem/1 var(--label); color: var(--ink); background: linear-gradient(90deg, rgb(48 46 47 / .10), transparent 7px calc(100% - 7px), rgb(48 46 47 / .10)), #f9faf9; box-shadow: 0 5px 12px -3px rgb(22 20 21 / .26); transform-origin: 50% -13px; }
+/* Two threads hold each label. */
+.tag::before { content: ''; position: absolute; left: 9px; right: 9px; bottom: 100%; height: 17px; border: solid #4a4748; border-width: 0 1.5px; } .tag { margin-top: 27px; }
+.tag:hover { animation: tag-swing 1.5s linear; } @keyframes tag-swing { 0% { rotate: 0deg; } 10% { rotate: 7deg; } 27% { rotate: -5deg; } 45% { rotate: 3.4deg; } 63% { rotate: -2deg; } 81% { rotate: 1deg; } 100% { rotate: 0deg; } }
+.tag[aria-current=page]::after { content: ''; position: absolute; left: 9px; right: 9px; bottom: 5px; height: 2px; background: linear-gradient(90deg, var(--red) 6px, transparent 6px) 0 0 / 9px 2px repeat-x; }
+.mark { color: #f4f5f4; background: linear-gradient(90deg, rgb(255 255 255 / .16), transparent 7px calc(100% - 7px), rgb(255 255 255 / .16)), var(--deep); font: 900 1.24rem/1 Archivo, sans-serif; font-stretch: 125%; letter-spacing: -.02em; padding-inline: 16px; } .mark[aria-current=page]::after { display: none; }
+.bar-nav { display: flex; gap: 10px; margin-left: 8px; } .bar-tools { display: flex; gap: 10px; margin-left: auto; }
+.bag-btn b { min-width: 1.1em; font-variant-numeric: tabular-nums; } .bag-btn[data-full] { background: linear-gradient(90deg, rgb(120 0 14 / .28), transparent 7px calc(100% - 7px), rgb(120 0 14 / .28)), var(--red); color: var(--deep); }
+.bag-btn[data-bump] { animation: tag-swing 1.5s linear; } .menu-btn { display: none; }
+
+@media (max-width: 940px) {
+  :root { --bar: 72px; } :root:has(.notice) { --bar: 102px; }
+  .bar-nav, .bar-tools > .on-wide { display: none; } .menu-btn { display: inline-flex; } .rail { gap: 8px; } .bar-tools { gap: 8px; }
+  .tag { min-height: 44px; margin-top: 24px; padding-inline: 15px; font-size: 1.16rem; } .tag::before { height: 14px; } .notice { padding: 0 10px; font-size: .97rem; }
+}
+
+/* The menu on a phone: the red cloth drops, and the words are printed on it. */
+.menu { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; color: var(--deep); background: linear-gradient(rgb(254 50 66 / .55), rgb(254 50 66 / .55)), #fe3242 url(/hero/folds.webp) center / cover; overflow: hidden; animation: hang-new .6s var(--fall) both; }
+.menu[data-closing] { animation: menu-up .36s ease-in both; } @keyframes menu-up { from { clip-path: ellipse(160% 170% at 50% 0); } to { clip-path: ellipse(120% 0% at 50% 0); } } .menu::backdrop { background: transparent; }
+.menu-in { height: 100%; display: flex; flex-direction: column; padding: 14px 18px max(26px, env(safe-area-inset-bottom)); overflow-y: auto; }
+.menu-top { display: flex; justify-content: space-between; align-items: center; min-height: 52px; font: 900 1.4rem/1 Archivo, sans-serif; font-stretch: 125%; letter-spacing: -.02em; } .menu-top button { min-height: 48px; padding: 0 12px; margin-right: -12px; font: 700 1.2rem/1 var(--label); letter-spacing: 0; text-decoration: underline; text-decoration-style: dashed; text-underline-offset: .25em; }
+.menu nav { margin: auto 0; display: grid; } .menu nav a { padding: .14em 0; font: var(--display); font-stretch: 104%; font-size: clamp(2.5rem, 13vw, 4.2rem); letter-spacing: -.045em; animation: menu-word .5s calc(.16s + var(--i) * .045s) var(--out) both; }
+@keyframes menu-word { from { opacity: 0; transform: translateY(-26px); } } .menu[data-closing] nav a { animation: none; }
+.menu-foot { display: flex; flex-wrap: wrap; gap: 4px 24px; font-weight: 650; } .menu-foot a { min-height: 44px; display: inline-flex; align-items: center; }

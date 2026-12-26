@@ -1,0 +1,94 @@
+@font-face { font-family: Archivo; src: url(/fonts/archivo.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: 'Sofia Sans Condensed'; src: url(/fonts/sofia-sans-condensed.woff2) format('woff2'); font-weight: 1 1000; font-display: swap; }
+
+/* Registered, so the browser can animate them: --sewn is how far the stitches have come, --open how far a fan is open. */
+@property --sewn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --open { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+:root {
+  --cloth: #e4e6e4; --paper: #f4f5f4; --ink: #302e2f; --deep: #161415; --red: #fe3242; --red-ink: #b3121f; --quiet: #5f5c5d; --line: rgb(48 46 47 / .18);
+  --fall: cubic-bezier(.5, .08, .3, 1); --out: cubic-bezier(.2, .8, .2, 1);
+  /* A pendulum: past the middle, back, and a little less each time. */
+  --swing: linear(0, .42 7%, 1 14%, 1.34 21%, 1.38 24%, 1.2 31%, .9 40%, .8 46%, .84 52%, 1 60%, 1.08 67%, 1.06 74%, .98 83%, .97 88%, 1);
+  --side: clamp(18px, 4.2vw, 72px); --notice: 0px; --bar: 76px;
+  --display: 640 1em/.94 Archivo, 'Arial', sans-serif; --label: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif;
+  /* What the shared pages (bag, checkout, account) are painted with. */
+  --c-ink: var(--ink); --c-quiet: var(--quiet); --c-line: var(--line); --c-field: var(--paper); --c-field-line: #8b8889; --c-accent: var(--red); --c-bad: var(--red-ink); --c-good: #1d6b45;
+  --c-r: 2px; --c-panel: var(--paper); --c-pic: #fff; --c-toast: var(--deep); --c-toast-ink: #f4f5f4;
+  color-scheme: light;
+}
+:root:has(.notice) { --notice: 32px; --bar: 104px; }
+*, *::before, *::after { box-sizing: border-box; }
+html { color: var(--ink); font: 400 1.0625rem/1.5 Archivo, Arial, sans-serif; -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--bar) + 20px); -webkit-tap-highlight-color: transparent;
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / .22) 0 1px, transparent 1px 3px), repeating-linear-gradient(rgb(48 46 47 / .022) 0 1px, transparent 1px 3px), var(--cloth); }
+html.locked { overflow: hidden; scrollbar-gutter: stable; }
+html, body { overflow-x: clip; }
+body { margin: 0; min-height: 100dvh; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+img, canvas, svg { display: block; max-width: 100%; }
+img { height: auto; }
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--deep); outline-offset: 3px; border-radius: 2px; }
+::selection { background: var(--red); color: var(--deep); }
+
+h1, h2 { font: var(--display); font-stretch: 104%; letter-spacing: -.045em; text-wrap: balance; }
+h1 { font-size: clamp(2.6rem, 6.4vw, 6.4rem); }
+h2 { font-size: clamp(2.1rem, 4.8vw, 4.8rem); }
+h3 { font-weight: 700; font-size: 1.15rem; line-height: 1.25; letter-spacing: -.01em; }
+.quiet { color: var(--quiet); }
+.lead { font-size: clamp(1.08rem, 1.35vw, 1.3rem); line-height: 1.45; color: var(--quiet); max-width: 44ch; text-wrap: pretty; }
+.num { font-variant-numeric: tabular-nums; word-spacing: .1em; } .a-sums dd { word-spacing: .1em; }
+.skip { position: fixed; left: 12px; top: -80px; z-index: 100; background: var(--red); color: var(--deep); padding: 12px 18px; font-weight: 700; }
+.skip:focus { top: 12px; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.head-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 40px; }
+
+/* Links are sewn: a row of stitches under the words, and the needle runs while you point at them. */
+.link { padding-bottom: 4px; font-weight: 600; background: linear-gradient(90deg, currentColor 7px, transparent 7px) 0 100% / 11px 2px repeat-x; }
+.link:hover { background-image: linear-gradient(90deg, var(--red) 7px, transparent 7px); animation: sew .5s linear infinite; }
+@keyframes sew { to { background-position-x: 11px; } }
+/* Point at a photo and red stitches run around its edge. The photo itself stays still. */
+.sewn { position: absolute; z-index: 1; inset: 8px; pointer-events: none; --red-x: linear-gradient(90deg, var(--red) 7px, transparent 7px); --red-y: linear-gradient(var(--red) 7px, transparent 7px); background: var(--red-x) 0 0 / 11px 2px repeat-x, var(--red-x) 0 100% / 11px 2px repeat-x, var(--red-y) 0 0 / 2px 11px repeat-y, var(--red-y) 100% 0 / 2px 11px repeat-y; -webkit-mask: conic-gradient(#000 var(--sewn), transparent 0); mask: conic-gradient(#000 var(--sewn), transparent 0); transition: --sewn .45s var(--out); }
+a:is(:hover, :focus-visible) .sewn { --sewn: 360deg; transition: --sewn .95s cubic-bezier(.45, .1, .3, 1); }
+
+/* Buttons are patches. Point at one and a dark cloth drops over it. */
+.btn { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: .6em; min-height: 54px; padding: 0 28px; overflow: hidden; border-radius: 2px; font-weight: 680; line-height: 1.1; letter-spacing: -.012em; text-align: center; color: var(--ink); background: var(--paper); transition: color .2s .1s, opacity .2s, transform .16s var(--out); }
+.btn::before { content: ''; position: absolute; z-index: -1; left: -14%; right: -14%; top: 0; height: 160%; background: var(--deep); border-radius: 0 0 50% 50% / 0 0 38% 38%; transform: translateY(-104%); transition: transform .52s var(--fall); }
+.btn::after { content: ''; position: absolute; inset: 5px; border: 1.5px dashed currentColor; border-radius: 1px; opacity: .42; pointer-events: none; }
+.btn-main { color: var(--deep); background: var(--red); }
+.btn-small { min-height: 44px; padding: 0 20px; font-size: .98rem; }
+.btn:hover, .btn:focus-visible { color: #f4f5f4; } .btn:hover::before, .btn:focus-visible::before { transform: none; }
+.btn:active { transform: scale(.98); }
+.btn[disabled], .btn[aria-disabled=true] { opacity: .5; cursor: not-allowed; } .btn[disabled]:hover { color: var(--ink); } .btn[disabled]::before { display: none; }
+.btn-plain { min-height: 44px; font-weight: 600; color: var(--quiet); text-decoration: underline; text-decoration-style: dashed; text-underline-offset: .28em; text-decoration-thickness: 1.5px; }
+.btn-plain:hover { color: var(--ink); text-decoration-color: var(--red); }
+
+/* Tick boxes are cross stitches. */
+input[type=checkbox], input[type=radio] { appearance: none; display: grid; place-items: center; border: 1.5px solid #7a7778; border-radius: 2px; background: var(--paper); cursor: pointer; transition: background-color .2s, border-color .2s; }
+input[type=radio] { border-radius: 50%; }
+input[type=checkbox]::after { content: ''; width: 14px; height: 14px; background: linear-gradient(45deg, transparent 43%, var(--deep) 43% 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, var(--deep) 43% 57%, transparent 57%); clip-path: inset(0 100% 0 0); transition: clip-path .28s var(--out); }
+input[type=radio]::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--deep); transform: scale(0); transition: transform .25s var(--out); }
+input:is([type=checkbox], [type=radio]):checked { background: var(--red); border-color: var(--red); } input[type=checkbox]:checked::after { clip-path: inset(0); } input[type=radio]:checked::after { transform: none; }
+label:hover > input:is([type=checkbox], [type=radio]) { border-color: var(--deep); }
+
+/* Panels: the bag slides in like a coat along a rail, with a pinked edge where it was cut. */
+.sheet::backdrop { background: rgb(22 20 21 / .5); animation: fade .3s both; } .sheet[data-closing]::backdrop { animation: fade .26s reverse both; }
+@keyframes fade { from { opacity: 0; } }
+.bag { padding-left: 8px; animation: slide-in .52s var(--fall) both; -webkit-mask: conic-gradient(from 45deg at 0 50%, #000 90deg, #0000 0) 0 0 / 100% 16px repeat-y; mask: conic-gradient(from 45deg at 0 50%, #000 90deg, #0000 0) 0 0 / 100% 16px repeat-y; }
+.bag[data-closing] { animation: slide-out .3s ease-in both; }
+@keyframes slide-in { from { transform: translateX(100%); } } @keyframes slide-out { to { transform: translateX(100%); } }
+.bag-head h2 { font-size: 2.1rem; } .close:hover { background: var(--cloth); }
+.line-pic { aspect-ratio: 4 / 5; height: auto; object-fit: cover; } .order-pics img { height: 70px; object-fit: cover; box-shadow: 0 0 0 1px var(--line); } .line-name { letter-spacing: -.01em; }
+.step { border-top: 1.5px dashed #8b8889; } .step:last-child { border-bottom: 1.5px dashed #8b8889; } .step[data-state=todo] h2 { color: #7a7778; } .step h2 { transition: color .3s; }
+.promo-row .btn { padding: 0 20px; } .promo-row .btn, .field + .btn { background: var(--cloth); } .checkout-bag, .order-view { --c-field: var(--paper); }
+.page h1 { font-size: clamp(2.6rem, 6vw, 5.8rem); }
+.price-cut { font: 700 1em/1.2 var(--label); padding: 1px 7px 2px; background: var(--red); color: var(--deep); } .price { font-weight: 620; } .price-was { font-weight: 400; }
+.low-sheet { width: min(1020px, 100%); max-width: none; margin: auto auto 0; padding: 0; border: 0; color: var(--ink); background: var(--cloth); animation: rise .45s var(--fall) both; } .low-sheet[data-closing] { animation: sink .26s ease-in both; }
+@keyframes rise { from { transform: translateY(100%); } } @keyframes sink { to { transform: translateY(100%); } }
+.low-in { display: grid; gap: 14px; padding: 0 clamp(18px, 3vw, 40px) 34px; } .low-in .bag-head { padding: 20px 0 0; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

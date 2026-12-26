@@ -1,0 +1,10 @@
+# Private things and things that every computer makes by itself
+node_modules/
+dist/
+dist-online/
+data/
+.env
+logins.json
+*.db
+*.bat
+START HERE.txt
